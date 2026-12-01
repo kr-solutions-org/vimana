@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";import { motion, useScroll, useTransform } from "framer-motion";
 import Lotus from "@/components/Lotus";import Reveal from "@/components/Reveal";import { site } from "@/config/site";
-const words=["Rooted in Tradition.","Inspired by Tomorrow."];
+const words=["Experience timeless craftsmanship","Perfected through the ages"];
 export default function Home(){
   const {scrollY}=useScroll();const y=useTransform(scrollY,[0,800],[0,120]);
   return <>
@@ -10,7 +10,7 @@ export default function Home(){
     <div className="relative mx-auto w-full max-w-7xl px-5">
       <motion.p initial={{opacity:0}} animate={{opacity:1}} transition={{delay:.6}} className="font-sinhala text-3xl text-earth">{site.sinhala}</motion.p>
       <h1 className="mt-4 font-serif text-5xl font-light leading-[1.05] text-deep sm:text-7xl lg:text-8xl">{words.map((w,i)=><span key={w} className="block overflow-hidden"><motion.span className="block" initial={{y:"110%"}} animate={{y:0}} transition={{duration:1,delay:.9+i*.2,ease:[.22,1,.36,1]}}>{w}</motion.span></span>)}</h1>
-      <motion.p initial={{opacity:0,y:16}} animate={{opacity:1,y:0}} transition={{delay:1.5,duration:.8}} className="mt-6 max-w-lg text-lg text-earth">Discover the timeless beauty of Sri Lankan heritage through the art of culture, craftsmanship and thoughtful living.</motion.p>
+      <motion.p initial={{opacity:0,y:16}} animate={{opacity:1,y:0}} transition={{delay:1.5,duration:.8}} className="mt-6 max-w-lg text-lg text-earth">Rediscover the everlasting beauty of traditional Sri Lankan Art, Inspired by centuries of our Islands' rich cultural heritage.</motion.p>
       <motion.div initial={{opacity:0,y:16}} animate={{opacity:1,y:0}} transition={{delay:1.7,duration:.8}} className="mt-9 flex flex-wrap gap-4">
         <Link href="/collection" className="btn btn-solid">Explore Our Collection</Link><Link href="/our-story" className="btn btn-line">Discover Our Story</Link></motion.div>
     </div></section>
