@@ -5,3 +5,5 @@ html{scroll-behavior:smooth}body{background:#F3EADF;color:#382820;font-family:va
 @media (prefers-reduced-motion:reduce){.spin-slow{animation:none}html{scroll-behavior:auto}}
 .btn{display:inline-block;padding:.85rem 1.8rem;letter-spacing:.14em;text-transform:uppercase;font-size:.75rem;border:1px solid #604B40;transition:all .3s}
 .btn-solid{background:#604B40;color:#FAF6EF}.btn-solid:hover{background:#382820}.btn-line:hover{background:#604B40;color:#FAF6EF}
+.btn-light{border-color:rgba(250,246,239,.55);color:#FAF6EF}.btn-light:hover{background:#FAF6EF;color:#382820}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
