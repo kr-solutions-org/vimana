@@ -1,18 +1,39 @@
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowUpRight } from "lucide-react";
-import { Product, availabilityLabel } from "@/data/products";
+import { availabilityLabel } from "@/data/products";
+import { resolveImageUrl } from "@/sanity/lib/image";
+import type { ProductItem } from "@/sanity/lib/types";
 
-export default function ProductCard({ p }: { p: Product }) {
+export default function ProductCard({
+  p,
+  contactForPriceLabel = "Contact for Price",
+}: {
+  p: ProductItem;
+  contactForPriceLabel?: string;
+}) {
+  const resolvedImage = p.images
+    .map((img) => ({
+      img,
+      url: resolveImageUrl(img, { width: 900, height: 1125 }),
+    }))
+    .find((entry): entry is { img: (typeof p.images)[number]; url: string } => Boolean(entry.url));
+  const firstImage = resolvedImage?.img;
+  const imageUrl = resolvedImage?.url ?? null;
+  const imageAlt =
+    typeof firstImage === "object" && firstImage && "alt" in firstImage && firstImage.alt
+      ? firstImage.alt
+      : p.name;
+
   return (
     <Link href={`/products/${p.slug}`} className="group block">
       <div className="rounded-[2px] border border-cream/20 bg-earth p-2 shadow-2xl transition-all duration-500 group-hover:-translate-y-1 group-hover:border-gold/60">
         <div className="relative aspect-[4/5] overflow-hidden bg-deep/85">
-          {p.images[0] ? (
+          {imageUrl ? (
             <>
               <Image
-                src={p.images[0]}
-                alt={p.name}
+                src={imageUrl}
+                alt={imageAlt}
                 fill
                 sizes="(min-width:1280px) 25vw, (min-width:1024px) 33vw, 50vw"
                 className="object-cover transition-transform duration-700 group-hover:scale-105"
@@ -43,7 +64,7 @@ export default function ProductCard({ p }: { p: Product }) {
         {p.name}
       </h3>
       <p className="mt-1 text-sm leading-relaxed text-cream/70">{p.shortDescription}</p>
-      <p className="mt-2 text-sm text-cream/90">{p.price ?? "Contact for Price"}</p>
+      <p className="mt-2 text-sm text-cream/90">{p.price || contactForPriceLabel}</p>
       <span className="mt-3 inline-flex items-center gap-1.5 border-b border-gold/60 pb-0.5 text-[11px] uppercase tracking-[.2em] text-cream/85 transition-colors group-hover:border-gold group-hover:text-gold">
         View Details
         <ArrowUpRight size={13} className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />

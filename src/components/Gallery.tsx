@@ -5,18 +5,36 @@ import Image from "next/image";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
-export default function Gallery({ images, name }: { images: string[]; name: string }) {
+export interface GalleryImageItem {
+  url: string;
+  alt?: string;
+  caption?: string;
+}
+
+export default function Gallery({
+  images,
+  name,
+}: {
+  images: Array<GalleryImageItem | string>;
+  name: string;
+}) {
   const [index, setIndex] = useState(0);
   const reduceMotion = useReducedMotion();
-  const count = images.length;
+
+  const normalized = images.map((item) =>
+    typeof item === "string" ? { url: item } : item
+  );
+  const count = normalized.length;
 
   const previous = () => setIndex((current) => (current - 1 + count) % count);
   const next = () => setIndex((current) => (current + 1) % count);
 
+  const currentItem = normalized[index];
+
   return (
     <div className="rounded-[2px] border border-cream/20 bg-earth p-2 shadow-2xl">
       <div className="relative aspect-square overflow-hidden bg-deep/85">
-        {!count ? (
+        {!count || !currentItem ? (
           <div className="relative flex h-full w-full items-center justify-center bg-[radial-gradient(circle_at_50%_45%,rgba(181,154,112,0.18),transparent_65%)]">
             <Image
               src="/images/brand/LogoNew.png"
@@ -31,7 +49,7 @@ export default function Gallery({ images, name }: { images: string[]; name: stri
           <>
             <AnimatePresence mode="wait">
               <motion.div
-                key={images[index]}
+                key={currentItem.url}
                 initial={reduceMotion ? false : { opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={reduceMotion ? undefined : { opacity: 0 }}
@@ -39,8 +57,8 @@ export default function Gallery({ images, name }: { images: string[]; name: stri
                 className="relative h-full w-full"
               >
                 <Image
-                  src={images[index]}
-                  alt={`${name} photo ${index + 1}`}
+                  src={currentItem.url}
+                  alt={currentItem.alt || `${name} photo ${index + 1}`}
                   fill
                   priority
                   sizes="(min-width: 768px) 50vw, 100vw"
@@ -71,9 +89,9 @@ export default function Gallery({ images, name }: { images: string[]; name: stri
 
                 <div className="absolute bottom-4 left-4 right-4 z-10 flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    {images.map((src, i) => (
+                    {normalized.map((item, i) => (
                       <button
-                        key={src}
+                        key={`${item.url}-${i}`}
                         type="button"
                         onClick={() => setIndex(i)}
                         aria-label={`View image ${i + 1}`}
@@ -93,6 +111,11 @@ export default function Gallery({ images, name }: { images: string[]; name: stri
           </>
         )}
       </div>
+      {currentItem?.caption && (
+        <p className="px-2 pt-2.5 text-xs tracking-wide text-cream/65">
+          {currentItem.caption}
+        </p>
+      )}
     </div>
   );
 }

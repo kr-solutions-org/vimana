@@ -2,34 +2,58 @@
 
 import { useMemo, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
-import { Product, categories } from "@/data/products";
+import type { ProductItem } from "@/sanity/lib/types";
 import ProductCard from "./ProductCard";
 
-export default function CollectionClient({ items }: { items: Product[] }) {
-  const [category, setCategory] = useState("All");
+export default function CollectionClient({
+  items,
+  categories,
+  allLabel = "All",
+  searchPlaceholder = "Search pieces...",
+  emptyMessage = "No products match your search.",
+  contactForPriceLabel = "Contact for Price",
+}: {
+  items: ProductItem[];
+  categories: string[];
+  allLabel?: string;
+  searchPlaceholder?: string;
+  emptyMessage?: string;
+  contactForPriceLabel?: string;
+}) {
+  const [category, setCategory] = useState(allLabel);
   const [query, setQuery] = useState("");
   const [sort, setSort] = useState("order");
   const reduceMotion = useReducedMotion();
+
+  const filterOptions = useMemo(() => {
+    const productCategories = items
+      .map((p) => p.category)
+      .filter((c): c is string => Boolean(c));
+    const merged = Array.from(new Set([...categories, ...productCategories]));
+    return [allLabel, ...merged];
+  }, [allLabel, categories, items]);
 
   const list = useMemo(
     () =>
       items
         .filter(
           (product) =>
-            (category === "All" || product.category === category) &&
-            (product.name + product.shortDescription).toLowerCase().includes(query.toLowerCase())
+            (category === allLabel || product.category === category) &&
+            `${product.name} ${product.shortDescription}`
+              .toLowerCase()
+              .includes(query.toLowerCase())
         )
         .sort((a, b) =>
           sort === "name" ? a.name.localeCompare(b.name) : a.displayOrder - b.displayOrder
         ),
-    [items, category, query, sort]
+    [items, category, allLabel, query, sort]
   );
 
   return (
     <>
       <div className="flex flex-wrap items-center gap-3 border-b border-cream/15 pb-6">
         <div className="flex flex-wrap gap-2" role="group" aria-label="Categories">
-          {["All", ...categories].map((item) => {
+          {filterOptions.map((item) => {
             const isSelected = category === item;
             return (
               <button
@@ -58,7 +82,7 @@ export default function CollectionClient({ items }: { items: Product[] }) {
         <input
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Search pieces..."
+          placeholder={searchPlaceholder}
           aria-label="Search products"
           className="ml-auto w-full border border-cream/20 bg-deep/60 px-4 py-2 text-sm text-cream placeholder:text-cream/40 backdrop-blur-sm transition-colors focus:border-gold focus:outline-none sm:w-56"
         />
@@ -89,14 +113,14 @@ export default function CollectionClient({ items }: { items: Product[] }) {
               ease: [0.22, 1, 0.36, 1],
             }}
           >
-            <ProductCard p={product} />
+            <ProductCard p={product} contactForPriceLabel={contactForPriceLabel} />
           </motion.div>
         ))}
       </div>
 
       {!list.length && (
         <p className="mt-12 font-serif text-2xl font-light text-cream/70">
-          No products match your search.
+          {emptyMessage}
         </p>
       )}
     </>
