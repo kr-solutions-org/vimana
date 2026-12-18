@@ -1,9 +1,98 @@
-@tailwind base;@tailwind components;@tailwind utilities;
-html{scroll-behavior:smooth}body{background:#F3EADF;color:#382820;font-family:var(--f-sans)}
-@keyframes spin-slow{to{transform:rotate(360deg)}}
-.spin-slow{animation:spin-slow 120s linear infinite}
-@media (prefers-reduced-motion:reduce){.spin-slow{animation:none}html{scroll-behavior:auto}}
-.btn{display:inline-block;padding:.85rem 1.8rem;letter-spacing:.14em;text-transform:uppercase;font-size:.75rem;border:1px solid #604B40;transition:all .3s}
-.btn-solid{background:#604B40;color:#FAF6EF}.btn-solid:hover{background:#382820}.btn-line:hover{background:#604B40;color:#FAF6EF}
-.btn-light{border-color:rgba(250,246,239,.55);color:#FAF6EF}.btn-light:hover{background:#FAF6EF;color:#382820}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: #382820;
+  color: #FAF6EF;
+  font-family: var(--f-sans);
+}
+
+::selection {
+  background: rgba(181, 154, 112, 0.32);
+  color: #FAF6EF;
+}
+
+.vimana-stage {
+  background-image:
+    radial-gradient(circle at 70% 42%, rgba(176, 142, 93, 0.22), transparent 34%),
+    linear-gradient(120deg, #382820 0%, #4b372b 55%, #2b201b 100%);
+}
+
+@keyframes spin-slow {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.spin-slow {
+  animation: spin-slow 120s linear infinite;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.85rem 1.8rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  font-size: 0.75rem;
+  border: 1px solid rgba(250, 246, 239, 0.45);
+  color: #FAF6EF;
+  transition: all 0.3s ease;
+}
+
+.btn-solid {
+  background: #FAF6EF;
+  border-color: #FAF6EF;
+  color: #382820;
+}
+
+.btn-solid:hover {
+  background: #B59A70;
+  border-color: #B59A70;
+  color: #2b201b;
+}
+
+.btn-line {
+  border-color: rgba(181, 154, 112, 0.55);
+  color: #FAF6EF;
+}
+
+.btn-line:hover {
+  border-color: #B59A70;
+  background: rgba(181, 154, 112, 0.15);
+  color: #FAF6EF;
+}
+
+.btn-light {
+  border-color: rgba(250, 246, 239, 0.55);
+  color: #FAF6EF;
+}
+
+.btn-light:hover {
+  background: #FAF6EF;
+  color: #382820;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spin-slow {
+    animation: none;
+  }
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}

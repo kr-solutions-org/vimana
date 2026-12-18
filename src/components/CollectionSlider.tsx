@@ -42,7 +42,7 @@ export default function CollectionSlider() {
 
   return (
     <section
-      className="collection-stage relative isolate min-h-[100svh] overflow-hidden bg-deep text-cream"
+      className="collection-stage relative isolate min-h-[100svh] overflow-hidden border-t border-gold/20 bg-deep text-cream"
       aria-label="Featured collection"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
