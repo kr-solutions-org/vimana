@@ -3,7 +3,6 @@
 import { useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { ArrowUpRight } from "lucide-react";
-import { waLink } from "@/config/site";
 
 type FormValues = {
   name: string;
@@ -21,7 +20,17 @@ const fields: [keyof FormValues, string, boolean][] = [
   ["message", "Message", true],
 ];
 
-export default function ContactForm() {
+export default function ContactForm({
+  whatsappNumber = "94000000000",
+  brandName = "Vimana Collective",
+  successEyebrow = "Message Received",
+  successMessage = "Thank you. We will be in touch soon.",
+}: {
+  whatsappNumber?: string;
+  brandName?: string;
+  successEyebrow?: string;
+  successMessage?: string;
+}) {
   const [form, setForm] = useState<FormValues>({
     name: "",
     email: "",
@@ -48,11 +57,11 @@ export default function ContactForm() {
     return !Object.keys(nextErrors).length;
   };
 
-  const openWhatsApp = () =>
-    window.open(
-      waLink(`Hello Vimana Collective, I am ${form.name}. ${form.subject}: ${form.message}`),
-      "_blank"
-    );
+  const openWhatsApp = () => {
+    const digits = whatsappNumber.replace(/[^\d]/g, "");
+    const text = `Hello ${brandName}, I am ${form.name}. ${form.subject}: ${form.message}`;
+    window.open(`https://wa.me/${digits}?text=${encodeURIComponent(text)}`, "_blank");
+  };
 
   async function submit(event: React.FormEvent) {
     event.preventDefault();
@@ -83,9 +92,9 @@ export default function ContactForm() {
         transition={{ duration: reduceMotion ? 0 : 0.6 }}
         className="rounded-[2px] border border-cream/20 bg-earth/25 p-8 shadow-2xl backdrop-blur-sm"
       >
-        <p className="text-[11px] uppercase tracking-[.22em] text-gold">Message Received</p>
+        <p className="text-[11px] uppercase tracking-[.22em] text-gold">{successEyebrow}</p>
         <p className="mt-3 font-serif text-3xl font-light text-cream">
-          Thank you. We will be in touch soon.
+          {successMessage}
         </p>
       </motion.div>
     );

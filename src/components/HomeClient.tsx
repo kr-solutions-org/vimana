@@ -5,14 +5,22 @@ import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion
 import { ArrowUpRight } from "lucide-react";
 import Lotus from "@/components/Lotus";
 import CollectionSlider from "@/components/CollectionSlider";
-import { site } from "@/config/site";
+import RichText from "@/components/RichText";
+import type { HomePageData } from "@/sanity/lib/types";
 
-const words = ["Rooted in Tradition.", "Inspired by Tomorrow."];
-
-export default function Home() {
+export default function HomeClient({
+  data,
+  fallbackEyebrow,
+}: {
+  data: HomePageData;
+  fallbackEyebrow: string;
+}) {
   const { scrollY } = useScroll();
   const reduceMotion = useReducedMotion();
   const y = useTransform(scrollY, [0, 800], reduceMotion ? [0, 0] : [0, 120]);
+
+  const eyebrow = data.heroEyebrow || fallbackEyebrow;
+  const words = data.heroLines.length ? data.heroLines : ["Rooted in Tradition.", "Inspired by Tomorrow."];
 
   return (
     <>
@@ -37,12 +45,12 @@ export default function Home() {
             transition={{ duration: reduceMotion ? 0 : 0.7, delay: reduceMotion ? 0 : 0.2 }}
             className="font-sinhala text-3xl text-gold"
           >
-            {site.sinhala}
+            {eyebrow}
           </motion.p>
 
           <h1 className="mt-4 font-serif text-5xl font-light leading-[1.02] text-cream sm:text-7xl lg:text-8xl">
             {words.map((word, index) => (
-              <span key={word} className="block overflow-hidden">
+              <span key={`${word}-${index}`} className="block overflow-hidden">
                 <motion.span
                   className="block"
                   initial={reduceMotion ? false : { y: "110%" }}
@@ -59,14 +67,14 @@ export default function Home() {
             ))}
           </h1>
 
-          <motion.p
+          <motion.div
             initial={reduceMotion ? false : { opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: reduceMotion ? 0 : 0.8, delay: reduceMotion ? 0 : 0.75 }}
             className="mt-6 max-w-lg text-base leading-7 text-cream/70 sm:text-lg"
           >
-            Discover the timeless beauty of Sri Lankan heritage through the art of culture, craftsmanship and thoughtful living.
-          </motion.p>
+            <RichText value={data.heroDescription} />
+          </motion.div>
 
           <motion.div
             initial={reduceMotion ? false : { opacity: 0, y: 16 }}
@@ -74,18 +82,18 @@ export default function Home() {
             transition={{ duration: reduceMotion ? 0 : 0.8, delay: reduceMotion ? 0 : 0.95 }}
             className="mt-9 flex flex-wrap items-center gap-4"
           >
-            <Link href="/collection" className="btn btn-light group">
-              Explore Our Collection
+            <Link href={data.primaryCtaHref || "/collection"} className="btn btn-light group">
+              {data.primaryCtaLabel}
               <ArrowUpRight size={15} className="transition-transform group-hover:translate-x-1 group-hover:-translate-y-1" />
             </Link>
-            <Link href="/our-story" className="btn btn-line">
-              Discover Our Story
+            <Link href={data.secondaryCtaHref || "/our-story"} className="btn btn-line">
+              {data.secondaryCtaLabel}
             </Link>
           </motion.div>
         </div>
       </section>
 
-      <CollectionSlider />
+      <CollectionSlider data={data} />
     </>
   );
 }

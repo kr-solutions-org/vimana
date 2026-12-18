@@ -6,14 +6,20 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { Menu, X } from "lucide-react";
-import { nav } from "@/config/site";
+import { resolveImageUrl } from "@/sanity/lib/image";
+import type { SiteSettingsData } from "@/sanity/lib/types";
 
-export default function Nav() {
+export default function Nav({ settings }: { settings: SiteSettingsData }) {
   const path = usePathname();
   const [solid, setSolid] = useState(false);
   const [open, setOpen] = useState(false);
   const [hovered, setHovered] = useState<string | null>(null);
   const reduceMotion = useReducedMotion();
+
+  const logoSrc =
+    resolveImageUrl(settings.logo, { width: 200, height: 200 }) ??
+    "/images/brand/LogoNew.png";
+  const navItems = settings.navItems;
 
   useEffect(() => {
     const handleScroll = () => setSolid(window.scrollY > 40);
@@ -45,23 +51,23 @@ export default function Nav() {
         className="mx-auto max-w-7xl overflow-hidden border border-cream/20 backdrop-blur-xl"
       >
         <div className="flex h-14 items-center justify-between px-3 md:h-16 md:px-5">
-          <Link href="/" aria-label="VIMĀNA Collective home" className="group relative flex items-center gap-2.5">
+          <Link href="/" aria-label={`${settings.name} home`} className="group relative flex items-center gap-2.5">
             <span className="absolute -inset-2 rounded-full bg-gold/15 opacity-0 blur-md transition-opacity duration-500 group-hover:opacity-100" />
             <Image
-              src="/images/brand/LogoNew.png"
-              alt="VIMĀNA Collective"
+              src={logoSrc}
+              alt={settings.name}
               width={996}
               height={1002}
               className="relative h-9 w-9 object-contain opacity-95 transition-transform duration-500 group-hover:scale-105 md:h-10 md:w-10"
               priority
             />
             <span className="hidden font-serif text-lg font-light tracking-[.16em] text-cream sm:block">
-              VIMĀNA
+              {settings.navTitle}
             </span>
           </Link>
 
           <nav className="hidden items-center gap-1 md:flex" aria-label="Main" onMouseLeave={() => setHovered(null)}>
-            {nav.map(([label, href]) => {
+            {navItems.map(({ label, href }) => {
               const isCurrent = active(href);
               const isHighlighted = isCurrent || hovered === href;
               return (
@@ -124,7 +130,7 @@ export default function Nav() {
                 }}
                 className="px-4 pb-5 pt-2"
               >
-                {nav.map(([label, href], index) => {
+                {navItems.map(({ label, href }, index) => {
                   const isCurrent = active(href);
                   return (
                     <motion.li
