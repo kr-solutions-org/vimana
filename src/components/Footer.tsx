@@ -1,6 +1,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { Instagram, Facebook, ArrowUpRight } from "lucide-react";
+import { stegaClean } from "next-sanity";
 import Reveal from "@/components/Reveal";
 import { resolveImageUrl } from "@/sanity/lib/image";
 import type { SiteSettingsData } from "@/sanity/lib/types";
@@ -38,16 +39,19 @@ export default function Footer({ settings }: { settings: SiteSettingsData }) {
             {settings.footerExploreHeading}
           </p>
           <ul className="mt-4 space-y-2.5 text-sm">
-            {settings.navItems.map(({ label, href }) => (
-              <li key={href}>
-                <Link
-                  href={href}
-                  className="text-cream/75 transition-colors duration-300 hover:text-gold"
-                >
-                  {label}
-                </Link>
-              </li>
-            ))}
+            {settings.navItems.map(({ label, href }) => {
+              const cleanHref = stegaClean(href);
+              return (
+                <li key={cleanHref}>
+                  <Link
+                    href={cleanHref}
+                    className="text-cream/75 transition-colors duration-300 hover:text-gold"
+                  >
+                    {label}
+                  </Link>
+                </li>
+              );
+            })}
           </ul>
         </div>
 
@@ -58,7 +62,7 @@ export default function Footer({ settings }: { settings: SiteSettingsData }) {
           <div className="mt-4 flex flex-wrap gap-3">
             {settings.instagram && (
               <a
-                href={settings.instagram}
+                href={stegaClean(settings.instagram)}
                 aria-label="Instagram"
                 target="_blank"
                 rel="noopener noreferrer"
@@ -69,7 +73,7 @@ export default function Footer({ settings }: { settings: SiteSettingsData }) {
             )}
             {settings.facebook && (
               <a
-                href={settings.facebook}
+                href={stegaClean(settings.facebook)}
                 aria-label="Facebook"
                 target="_blank"
                 rel="noopener noreferrer"
@@ -78,19 +82,23 @@ export default function Footer({ settings }: { settings: SiteSettingsData }) {
                 <Facebook size={18} />
               </a>
             )}
-            {settings.extraSocialLinks?.map((item) => (
-              <a
-                key={`${item.label}-${item.href}`}
-                href={item.href}
-                aria-label={item.label}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 rounded-full border border-cream/25 bg-deep/40 px-3 py-2 text-xs uppercase tracking-[.16em] text-cream/85 backdrop-blur-sm transition-colors hover:border-gold hover:text-gold"
-              >
-                {item.label}
-                <ArrowUpRight size={13} />
-              </a>
-            ))}
+            {settings.extraSocialLinks?.map((item) => {
+              const cleanHref = stegaClean(item.href);
+              const cleanLabel = stegaClean(item.label);
+              return (
+                <a
+                  key={`${cleanLabel}-${cleanHref}`}
+                  href={cleanHref}
+                  aria-label={cleanLabel}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 rounded-full border border-cream/25 bg-deep/40 px-3 py-2 text-xs uppercase tracking-[.16em] text-cream/85 backdrop-blur-sm transition-colors hover:border-gold hover:text-gold"
+                >
+                  {item.label}
+                  <ArrowUpRight size={13} />
+                </a>
+              );
+            })}
           </div>
           {settings.email && <p className="mt-5 text-sm text-cream/70">{settings.email}</p>}
           {settings.location && <p className="mt-1 text-sm text-cream/70">{settings.location}</p>}

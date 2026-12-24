@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
 import { ArrowUpRight } from "lucide-react";
+import { stegaClean } from "next-sanity";
 import Lotus from "@/components/Lotus";
 import CollectionSlider from "@/components/CollectionSlider";
 import RichText from "@/components/RichText";
@@ -82,11 +83,11 @@ export default function HomeClient({
             transition={{ duration: reduceMotion ? 0 : 0.8, delay: reduceMotion ? 0 : 0.95 }}
             className="mt-9 flex flex-wrap items-center gap-4"
           >
-            <Link href={data.primaryCtaHref || "/collection"} className="btn btn-light group">
+            <Link href={stegaClean(data.primaryCtaHref) || "/collection"} className="btn btn-light group">
               {data.primaryCtaLabel}
               <ArrowUpRight size={15} className="transition-transform group-hover:translate-x-1 group-hover:-translate-y-1" />
             </Link>
-            <Link href={data.secondaryCtaHref || "/our-story"} className="btn btn-line">
+            <Link href={stegaClean(data.secondaryCtaHref) || "/our-story"} className="btn btn-line">
               {data.secondaryCtaLabel}
             </Link>
           </motion.div>

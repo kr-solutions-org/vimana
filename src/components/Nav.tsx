@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { Menu, X } from "lucide-react";
+import { stegaClean } from "next-sanity";
 import { resolveImageUrl } from "@/sanity/lib/image";
 import type { SiteSettingsData } from "@/sanity/lib/types";
 
@@ -30,7 +31,10 @@ export default function Nav({ settings }: { settings: SiteSettingsData }) {
 
   useEffect(() => setOpen(false), [path]);
 
-  const active = (href: string) => (href === "/" ? path === "/" : path.startsWith(href));
+  const cleanActive = (href: string) => {
+    const clean = stegaClean(href);
+    return clean === "/" ? path === "/" : path.startsWith(clean);
+  };
 
   return (
     <header className="fixed inset-x-0 top-0 z-50 px-3 pt-3 md:px-5 md:pt-5">
@@ -51,11 +55,11 @@ export default function Nav({ settings }: { settings: SiteSettingsData }) {
         className="mx-auto max-w-7xl overflow-hidden border border-cream/20 backdrop-blur-xl"
       >
         <div className="flex h-14 items-center justify-between px-3 md:h-16 md:px-5">
-          <Link href="/" aria-label={`${settings.name} home`} className="group relative flex items-center gap-2.5">
+          <Link href="/" aria-label={`${stegaClean(settings.name)} home`} className="group relative flex items-center gap-2.5">
             <span className="absolute -inset-2 rounded-full bg-gold/15 opacity-0 blur-md transition-opacity duration-500 group-hover:opacity-100" />
             <Image
               src={logoSrc}
-              alt={settings.name}
+              alt={stegaClean(settings.name)}
               width={996}
               height={1002}
               className="relative h-9 w-9 object-contain opacity-95 transition-transform duration-500 group-hover:scale-105 md:h-10 md:w-10"
@@ -68,13 +72,14 @@ export default function Nav({ settings }: { settings: SiteSettingsData }) {
 
           <nav className="hidden items-center gap-1 md:flex" aria-label="Main" onMouseLeave={() => setHovered(null)}>
             {navItems.map(({ label, href }) => {
-              const isCurrent = active(href);
-              const isHighlighted = isCurrent || hovered === href;
+              const cleanHref = stegaClean(href);
+              const isCurrent = cleanActive(cleanHref);
+              const isHighlighted = isCurrent || hovered === cleanHref;
               return (
                 <Link
-                  key={href}
-                  href={href}
-                  onMouseEnter={() => setHovered(href)}
+                  key={cleanHref}
+                  href={cleanHref}
+                  onMouseEnter={() => setHovered(cleanHref)}
                   className={`relative rounded-full px-4 py-2.5 text-[11px] uppercase tracking-[.18em] transition-colors duration-300 ${
                     isCurrent ? "text-cream" : "text-cream/70 hover:text-cream"
                   }`}
@@ -131,15 +136,16 @@ export default function Nav({ settings }: { settings: SiteSettingsData }) {
                 className="px-4 pb-5 pt-2"
               >
                 {navItems.map(({ label, href }, index) => {
-                  const isCurrent = active(href);
+                  const cleanHref = stegaClean(href);
+                  const isCurrent = cleanActive(cleanHref);
                   return (
                     <motion.li
-                      key={href}
+                      key={cleanHref}
                       variants={{ open: { opacity: 1, x: 0 }, closed: { opacity: 0, x: -12 } }}
                       transition={{ duration: reduceMotion ? 0 : 0.28 }}
                     >
                       <Link
-                        href={href}
+                        href={cleanHref}
                         onClick={() => setOpen(false)}
                         className={`flex items-center justify-between border-t border-cream/15 py-3.5 font-serif text-2xl font-light transition-colors ${
                           isCurrent ? "text-gold" : "text-cream/85 hover:text-cream"

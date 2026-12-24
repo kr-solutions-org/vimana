@@ -2,14 +2,16 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowUpRight } from "lucide-react";
+import { createDataAttribute, stegaClean } from "next-sanity";
 import Lotus from "@/components/Lotus";
 import Reveal from "@/components/Reveal";
 import RichText from "@/components/RichText";
+import { dataset, projectId } from "@/sanity/env";
 import { getOurStoryPage } from "@/sanity/lib/data";
 import { resolveImageUrl } from "@/sanity/lib/image";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const data = await getOurStoryPage();
+  const data = await getOurStoryPage({ stega: false });
   const ogImage = resolveImageUrl(data.seo?.image, { width: 1200, height: 630 });
   return {
     title: data.seo?.title || "Our Story",
@@ -40,10 +42,19 @@ export default async function Story() {
         {featureUrl && (
           <Reveal delay={0.08}>
             <figure className="mt-8 overflow-hidden rounded-[2px] border border-cream/20 bg-earth p-2 shadow-2xl">
-              <div className="relative aspect-[16/9] w-full overflow-hidden bg-deep/80">
+              <div
+                className="relative aspect-[16/9] w-full overflow-hidden bg-deep/80"
+                data-sanity={createDataAttribute({
+                  projectId,
+                  dataset,
+                  id: "ourStoryPage",
+                  type: "ourStoryPage",
+                  path: "featureImage",
+                }).toString()}
+              >
                 <Image
                   src={featureUrl}
-                  alt={data.featureImage?.alt || data.title}
+                  alt={stegaClean(data.featureImage?.alt || data.title)}
                   fill
                   sizes="(min-width: 768px) 896px, 100vw"
                   className="object-cover"
@@ -69,11 +80,11 @@ export default async function Story() {
 
         <Reveal delay={0.22}>
           <div className="mt-10 flex flex-wrap items-center gap-4">
-            <Link href={data.primaryCtaHref || "/collection"} className="btn btn-light group">
+            <Link href={stegaClean(data.primaryCtaHref) || "/collection"} className="btn btn-light group">
               {data.primaryCtaLabel}
               <ArrowUpRight size={15} className="transition-transform group-hover:translate-x-1 group-hover:-translate-y-1" />
             </Link>
-            <Link href={data.secondaryCtaHref || "/heritage"} className="btn btn-line">
+            <Link href={stegaClean(data.secondaryCtaHref) || "/heritage"} className="btn btn-line">
               {data.secondaryCtaLabel}
             </Link>
           </div>

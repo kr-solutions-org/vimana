@@ -1,7 +1,9 @@
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowUpRight } from "lucide-react";
-import { availabilityLabel } from "@/data/products";
+import { createDataAttribute, stegaClean } from "next-sanity";
+import { availabilityLabel, type Availability } from "@/data/products";
+import { dataset, projectId } from "@/sanity/env";
 import { resolveImageUrl } from "@/sanity/lib/image";
 import type { ProductItem } from "@/sanity/lib/types";
 
@@ -22,13 +24,30 @@ export default function ProductCard({
   const imageUrl = resolvedImage?.url ?? null;
   const imageAlt =
     typeof firstImage === "object" && firstImage && "alt" in firstImage && firstImage.alt
-      ? firstImage.alt
-      : p.name;
+      ? stegaClean(firstImage.alt)
+      : stegaClean(p.name);
+  const cleanAvailability = stegaClean(p.availability);
+  const cleanSlug = stegaClean(p.slug);
+  const cleanId = stegaClean(p.id);
+  const isSanityDoc = !cleanId.startsWith("fallback") && Boolean(cleanId);
 
   return (
-    <Link href={`/products/${p.slug}`} className="group block">
+    <Link href={`/products/${cleanSlug}`} className="group block">
       <div className="rounded-[2px] border border-cream/20 bg-earth p-2 shadow-2xl transition-all duration-500 group-hover:-translate-y-1 group-hover:border-gold/60">
-        <div className="relative aspect-[4/5] overflow-hidden bg-deep/85">
+        <div
+          className="relative aspect-[4/5] overflow-hidden bg-deep/85"
+          data-sanity={
+            isSanityDoc
+              ? createDataAttribute({
+                  projectId,
+                  dataset,
+                  id: cleanId,
+                  type: "product",
+                  path: "images",
+                }).toString()
+              : undefined
+          }
+        >
           {imageUrl ? (
             <>
               <Image
@@ -54,7 +73,7 @@ export default function ProductCard({
           )}
 
           <span className="absolute left-3 top-3 border border-cream/20 bg-deep/75 px-2.5 py-1 text-[10px] uppercase tracking-[.2em] text-cream/90 backdrop-blur-sm">
-            {availabilityLabel[p.availability]}
+            {availabilityLabel[cleanAvailability as Availability] ?? cleanAvailability}
           </span>
         </div>
       </div>

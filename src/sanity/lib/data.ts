@@ -1,6 +1,8 @@
+import { stegaClean, type QueryParams } from "next-sanity";
 import { site, nav } from "@/config/site";
 import { categories as fallbackCategories, products as fallbackProducts } from "@/data/products";
-import { sanityFetch } from "./client";
+import { client } from "./client";
+import { sanityFetch } from "./live";
 import {
   CATEGORIES_QUERY,
   COLLECTION_PAGE_QUERY,
@@ -23,6 +25,38 @@ import type {
   ProductItem,
   SiteSettingsData,
 } from "./types";
+
+export interface DataFetchOptions {
+  /** Override automatic stega encoding (pass false for metadata/SEO queries). */
+  stega?: boolean;
+}
+
+const isDev = process.env.NODE_ENV === "development";
+
+async function fetchFromSanity<QueryResponse>({
+  query,
+  params = {},
+  tags = [],
+  stega,
+}: {
+  query: string;
+  params?: QueryParams;
+  tags?: string[];
+  stega?: boolean;
+}): Promise<QueryResponse | null> {
+  try {
+    const { data } = await sanityFetch({
+      query,
+      params,
+      tags,
+      ...(stega !== undefined ? { stega } : {}),
+    });
+    return data as QueryResponse;
+  } catch (error) {
+    console.warn("[Sanity fetch fallback]", error);
+    return null;
+  }
+}
 
 function compactMerge<T extends object>(defaults: T, incoming?: Partial<T> | null): T {
   if (!incoming) return defaults;
@@ -139,58 +173,65 @@ export const defaultContactPage: ContactPageData = {
     "Hello Vimana Collective, I am interested in {{product}}. Could you please share more information about this product?",
 };
 
-export async function getSiteSettings(): Promise<SiteSettingsData> {
-  const data = await sanityFetch<Partial<SiteSettingsData>>({
+export async function getSiteSettings(options?: DataFetchOptions): Promise<SiteSettingsData> {
+  const data = await fetchFromSanity<Partial<SiteSettingsData>>({
     query: SITE_SETTINGS_QUERY,
     tags: ["siteSettings"],
+    stega: options?.stega,
   });
   return compactMerge(defaultSiteSettings, data);
 }
 
-export async function getHomePage(): Promise<HomePageData> {
-  const data = await sanityFetch<Partial<HomePageData>>({
+export async function getHomePage(options?: DataFetchOptions): Promise<HomePageData> {
+  const data = await fetchFromSanity<Partial<HomePageData>>({
     query: HOME_PAGE_QUERY,
     tags: ["homePage"],
+    stega: options?.stega,
   });
   return compactMerge(defaultHomePage, data);
 }
 
-export async function getOurStoryPage(): Promise<OurStoryPageData> {
-  const data = await sanityFetch<Partial<OurStoryPageData>>({
+export async function getOurStoryPage(options?: DataFetchOptions): Promise<OurStoryPageData> {
+  const data = await fetchFromSanity<Partial<OurStoryPageData>>({
     query: OUR_STORY_PAGE_QUERY,
     tags: ["ourStoryPage"],
+    stega: options?.stega,
   });
   return compactMerge(defaultOurStoryPage, data);
 }
 
-export async function getCollectionPage(): Promise<CollectionPageData> {
-  const data = await sanityFetch<Partial<CollectionPageData>>({
+export async function getCollectionPage(options?: DataFetchOptions): Promise<CollectionPageData> {
+  const data = await fetchFromSanity<Partial<CollectionPageData>>({
     query: COLLECTION_PAGE_QUERY,
     tags: ["collectionPage"],
+    stega: options?.stega,
   });
   return compactMerge(defaultCollectionPage, data);
 }
 
-export async function getHeritagePage(): Promise<HeritagePageData> {
-  const data = await sanityFetch<Partial<HeritagePageData>>({
+export async function getHeritagePage(options?: DataFetchOptions): Promise<HeritagePageData> {
+  const data = await fetchFromSanity<Partial<HeritagePageData>>({
     query: HERITAGE_PAGE_QUERY,
     tags: ["heritagePage"],
+    stega: options?.stega,
   });
   return compactMerge(defaultHeritagePage, data);
 }
 
-export async function getContactPage(): Promise<ContactPageData> {
-  const data = await sanityFetch<Partial<ContactPageData>>({
+export async function getContactPage(options?: DataFetchOptions): Promise<ContactPageData> {
+  const data = await fetchFromSanity<Partial<ContactPageData>>({
     query: CONTACT_PAGE_QUERY,
     tags: ["contactPage"],
+    stega: options?.stega,
   });
   return compactMerge(defaultContactPage, data);
 }
 
-export async function getCategories(): Promise<string[]> {
-  const data = await sanityFetch<CategoryItem[]>({
+export async function getCategories(options?: DataFetchOptions): Promise<string[]> {
+  const data = await fetchFromSanity<CategoryItem[]>({
     query: CATEGORIES_QUERY,
     tags: ["category"],
+    stega: options?.stega,
   });
   if (data && data.length > 0) {
     return data.map((c) => c.title);
@@ -198,10 +239,11 @@ export async function getCategories(): Promise<string[]> {
   return fallbackCategories;
 }
 
-export async function getProducts(): Promise<ProductItem[]> {
-  const data = await sanityFetch<ProductItem[]>({
+export async function getProducts(options?: DataFetchOptions): Promise<ProductItem[]> {
+  const data = await fetchFromSanity<ProductItem[]>({
     query: PRODUCTS_QUERY,
     tags: ["product", "category"],
+    stega: options?.stega,
   });
   if (data && data.length > 0) {
     return data.map((item) => ({
@@ -215,11 +257,15 @@ export async function getProducts(): Promise<ProductItem[]> {
   return fallbackProducts;
 }
 
-export async function getProductBySlug(slug: string): Promise<ProductItem | null> {
-  const data = await sanityFetch<ProductItem | null>({
+export async function getProductBySlug(
+  slug: string,
+  options?: DataFetchOptions
+): Promise<ProductItem | null> {
+  const data = await fetchFromSanity<ProductItem | null>({
     query: PRODUCT_BY_SLUG_QUERY,
     params: { slug },
     tags: ["product", `product:${slug}`, "category"],
+    stega: options?.stega,
   });
   if (data) {
     return {
@@ -230,9 +276,10 @@ export async function getProductBySlug(slug: string): Promise<ProductItem | null
       displayOrder: data.displayOrder ?? 0,
     };
   }
-  const sanityProducts = await sanityFetch<Array<{ slug: string }>>({
+  const sanityProducts = await fetchFromSanity<Array<{ slug: string }>>({
     query: PRODUCT_SLUGS_QUERY,
     tags: ["product"],
+    stega: false,
   });
   if (!sanityProducts || sanityProducts.length === 0) {
     return fallbackProducts.find((p) => p.slug === slug) ?? null;
@@ -240,18 +287,40 @@ export async function getProductBySlug(slug: string): Promise<ProductItem | null
   return null;
 }
 
+/**
+ * Fetches published product slugs without reading draftMode(), so it can be
+ * called safely inside generateStaticParams() and sitemap.ts.
+ */
 export async function getProductSlugs(): Promise<Array<{ slug: string; _updatedAt?: string }>> {
-  const data = await sanityFetch<Array<{ slug: string; _updatedAt?: string }>>({
-    query: PRODUCT_SLUGS_QUERY,
-    tags: ["product"],
-  });
-  if (data && data.length > 0) {
-    return data;
+  try {
+    const data = await client.fetch<Array<{ slug: string; _updatedAt?: string }>>(
+      PRODUCT_SLUGS_QUERY,
+      {},
+      {
+        perspective: "published",
+        stega: false,
+        useCdn: false,
+        ...(isDev
+          ? { cache: "no-store" }
+          : {
+              next: {
+                revalidate: 60,
+                tags: ["product"],
+              },
+            }),
+      }
+    );
+    if (data && data.length > 0) {
+      return data;
+    }
+  } catch (error) {
+    console.warn("[Sanity fetch fallback]", error);
   }
   return fallbackProducts.map((p) => ({ slug: p.slug }));
 }
 
 export function buildWaLink(whatsappNumber: string, msg: string): string {
-  const digits = (whatsappNumber || site.whatsappNumber).replace(/[^\d]/g, "");
-  return `https://wa.me/${digits}?text=${encodeURIComponent(msg)}`;
+  const cleanNumber = stegaClean(whatsappNumber || site.whatsappNumber);
+  const digits = cleanNumber.replace(/[^\d]/g, "");
+  return `https://wa.me/${digits}?text=${encodeURIComponent(stegaClean(msg))}`;
 }

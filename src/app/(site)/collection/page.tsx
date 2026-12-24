@@ -6,7 +6,7 @@ import { getCategories, getCollectionPage, getProducts } from "@/sanity/lib/data
 import { resolveImageUrl } from "@/sanity/lib/image";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const data = await getCollectionPage();
+  const data = await getCollectionPage({ stega: false });
   const ogImage = resolveImageUrl(data.seo?.image, { width: 1200, height: 630 });
   return {
     title: data.seo?.title || "Collection",

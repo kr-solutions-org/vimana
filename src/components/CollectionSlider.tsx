@@ -5,7 +5,9 @@ import Link from "next/link";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ArrowUpRight, ChevronLeft, ChevronRight } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { createDataAttribute, stegaClean } from "next-sanity";
 import RichText from "@/components/RichText";
+import { dataset, projectId } from "@/sanity/env";
 import { resolveImageUrl } from "@/sanity/lib/image";
 import type { HomePageData } from "@/sanity/lib/types";
 
@@ -16,12 +18,13 @@ export default function CollectionSlider({ data }: { data: HomePageData }) {
     () =>
       data.slides
         .map((slide, idx) => ({
-          key: slide._key || `${slide.label}-${idx}`,
+          key: slide._key || `${stegaClean(slide.label)}-${idx}`,
+          dataKey: slide._key,
           src: resolveImageUrl(slide.image, { width: 1200 }) ?? "/images/collection/KJ-2.jpg",
           label: slide.label,
           title: slide.title,
-          alt: slide.alt || slide.title,
-          href: slide.href,
+          alt: stegaClean(slide.alt || slide.title),
+          href: slide.href ? stegaClean(slide.href) : undefined,
         }))
         .filter((s) => Boolean(s.src)),
     [data.slides]
@@ -96,7 +99,7 @@ export default function CollectionSlider({ data }: { data: HomePageData }) {
             <RichText value={data.sliderDescription} />
           </motion.div>
           <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: 0.3 }} className="mt-8 flex flex-wrap items-center gap-5">
-            <Link href={data.sliderCtaHref || "/collection"} className="btn btn-light group">
+            <Link href={stegaClean(data.sliderCtaHref) || "/collection"} className="btn btn-light group">
               {data.sliderCtaLabel}{" "}
               <ArrowUpRight size={15} className="ml-2 inline-block transition-transform group-hover:translate-x-1 group-hover:-translate-y-1" />
             </Link>
@@ -141,7 +144,20 @@ export default function CollectionSlider({ data }: { data: HomePageData }) {
                   role="group"
                   aria-label={`${slide.label}: ${slide.title}`}
                 >
-                  <div className="relative h-full w-full overflow-hidden">
+                  <div
+                    className="relative h-full w-full overflow-hidden"
+                    data-sanity={
+                      slide.dataKey
+                        ? createDataAttribute({
+                            projectId,
+                            dataset,
+                            id: "homePage",
+                            type: "homePage",
+                            path: `slides[_key=="${stegaClean(slide.dataKey)}"].image`,
+                          }).toString()
+                        : undefined
+                    }
+                  >
                     <Image src={slide.src} alt={slide.alt} fill sizes="(max-width: 768px) 72vw, 38vw" className="object-cover" priority={index < 2} />
                     <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-deep/80 via-deep/10 to-transparent p-5 pt-24 sm:p-7 sm:pt-28">
                       <p className="text-[10px] uppercase tracking-[.24em] text-cream/70">{slide.label}</p>

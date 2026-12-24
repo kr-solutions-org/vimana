@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
+import { stegaClean } from "next-sanity";
 import type { ProductItem } from "@/sanity/lib/types";
 import ProductCard from "./ProductCard";
 
@@ -20,33 +21,37 @@ export default function CollectionClient({
   emptyMessage?: string;
   contactForPriceLabel?: string;
 }) {
-  const [category, setCategory] = useState(allLabel);
+  const cleanAllLabel = stegaClean(allLabel);
+  const [category, setCategory] = useState(cleanAllLabel);
   const [query, setQuery] = useState("");
   const [sort, setSort] = useState("order");
   const reduceMotion = useReducedMotion();
 
   const filterOptions = useMemo(() => {
     const productCategories = items
-      .map((p) => p.category)
+      .map((p) => stegaClean(p.category))
       .filter((c): c is string => Boolean(c));
-    const merged = Array.from(new Set([...categories, ...productCategories]));
-    return [allLabel, ...merged];
-  }, [allLabel, categories, items]);
+    const cleanCategories = categories.map((c) => stegaClean(c)).filter(Boolean);
+    const merged = Array.from(new Set([...cleanCategories, ...productCategories]));
+    return [cleanAllLabel, ...merged];
+  }, [cleanAllLabel, categories, items]);
 
   const list = useMemo(
     () =>
       items
         .filter(
           (product) =>
-            (category === allLabel || product.category === category) &&
-            `${product.name} ${product.shortDescription}`
+            (category === cleanAllLabel || stegaClean(product.category) === category) &&
+            stegaClean(`${product.name} ${product.shortDescription}`)
               .toLowerCase()
               .includes(query.toLowerCase())
         )
         .sort((a, b) =>
-          sort === "name" ? a.name.localeCompare(b.name) : a.displayOrder - b.displayOrder
+          sort === "name"
+            ? stegaClean(a.name).localeCompare(stegaClean(b.name))
+            : a.displayOrder - b.displayOrder
         ),
-    [items, category, allLabel, query, sort]
+    [items, category, cleanAllLabel, query, sort]
   );
 
   return (
@@ -82,7 +87,7 @@ export default function CollectionClient({
         <input
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder={searchPlaceholder}
+          placeholder={stegaClean(searchPlaceholder)}
           aria-label="Search products"
           className="ml-auto w-full border border-cream/20 bg-deep/60 px-4 py-2 text-sm text-cream placeholder:text-cream/40 backdrop-blur-sm transition-colors focus:border-gold focus:outline-none sm:w-56"
         />
