@@ -4,7 +4,7 @@ import { getHomePage, getSiteSettings } from "@/sanity/lib/data";
 import { resolveImageUrl } from "@/sanity/lib/image";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const home = await getHomePage();
+  const home = await getHomePage({ stega: false });
   const ogImage = resolveImageUrl(home.seo?.image, { width: 1200, height: 630 });
 
   if (!home.seo?.title && !home.seo?.description && !ogImage) {

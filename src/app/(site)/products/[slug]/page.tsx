@@ -2,10 +2,12 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { ArrowLeft, ArrowUpRight } from "lucide-react";
-import { availabilityLabel } from "@/data/products";
+import { createDataAttribute, stegaClean } from "next-sanity";
+import { availabilityLabel, type Availability } from "@/data/products";
 import Gallery, { type GalleryImageItem } from "@/components/Gallery";
 import Reveal from "@/components/Reveal";
 import RichText from "@/components/RichText";
+import { dataset, projectId } from "@/sanity/env";
 import {
   buildWaLink,
   getCollectionPage,
@@ -26,7 +28,7 @@ export async function generateMetadata({
 }: {
   params: { slug: string };
 }): Promise<Metadata> {
-  const product = await getProductBySlug(params.slug);
+  const product = await getProductBySlug(params.slug, { stega: false });
   if (!product) {
     return { title: "Product" };
   }
@@ -65,11 +67,16 @@ export default async function ProductPage({
     })
     .filter((item): item is GalleryImageItem => Boolean(item));
 
-  const template =
+  const template = stegaClean(
     contactPage.productInquiryTemplate ||
-    "Hello Vimana Collective, I am interested in {{product}}. Could you please share more information about this product?";
-  const message =
-    product.whatsappMessage || template.replace("{{product}}", product.name);
+      "Hello Vimana Collective, I am interested in {{product}}. Could you please share more information about this product?"
+  );
+  const message = stegaClean(
+    product.whatsappMessage || template.replace("{{product}}", stegaClean(product.name))
+  );
+  const cleanAvailability = stegaClean(product.availability);
+  const cleanId = stegaClean(product.id);
+  const isSanityDoc = Boolean(cleanId) && !cleanId.startsWith("fallback");
 
   return (
     <section className="vimana-stage relative isolate min-h-[calc(100svh-4rem)] overflow-hidden bg-deep pt-28 pb-24 text-cream md:pt-36">
@@ -77,7 +84,21 @@ export default async function ProductPage({
 
       <div className="relative mx-auto grid max-w-6xl items-start gap-12 px-5 md:grid-cols-2 md:px-10">
         <Reveal>
-          <Gallery images={galleryImages} name={product.name} />
+          <div
+            data-sanity={
+              isSanityDoc
+                ? createDataAttribute({
+                    projectId,
+                    dataset,
+                    id: cleanId,
+                    type: "product",
+                    path: "images",
+                  }).toString()
+                : undefined
+            }
+          >
+            <Gallery images={galleryImages} name={stegaClean(product.name)} />
+          </div>
         </Reveal>
 
         <Reveal delay={0.1} className="md:pt-2">
@@ -95,7 +116,7 @@ export default async function ProductPage({
 
           <p className="mt-4 text-sm tracking-wide text-cream/80">
             <span className="border border-cream/20 bg-deep/60 px-2.5 py-1 text-[10px] uppercase tracking-[.2em] text-cream/90">
-              {availabilityLabel[product.availability]}
+              {availabilityLabel[cleanAvailability as Availability] ?? cleanAvailability}
             </span>
             <span className="ml-3 text-base text-cream">
               {product.price || collectionPage.contactForPriceLabel}

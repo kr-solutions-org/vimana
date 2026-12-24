@@ -1,6 +1,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { PortableText, type PortableTextComponents } from "@portabletext/react";
+import { stegaClean } from "next-sanity";
 import { resolveImageUrl } from "@/sanity/lib/image";
 import type { RichTextValue } from "@/sanity/lib/types";
 
@@ -73,7 +74,7 @@ const components: PortableTextComponents = {
       <span className="text-gold">{children}</span>
     ),
     link: ({ children, value }) => {
-      const href = value?.href || "#";
+      const href = stegaClean(value?.href || "#");
       const isExternal = /^https?:\/\//i.test(href);
       const openNew = value?.blank ?? isExternal;
 
@@ -100,7 +101,7 @@ const components: PortableTextComponents = {
       );
     },
     internalLink: ({ children, value }) => {
-      const slug = value?.slug;
+      const slug = value?.slug ? stegaClean(value.slug) : "";
       if (!slug) return <>{children}</>;
       return (
         <Link

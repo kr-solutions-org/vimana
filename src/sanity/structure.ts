@@ -1,4 +1,4 @@
-import type { StructureResolver } from "sanity/structure";
+import type { DefaultDocumentNodeResolver, StructureResolver } from "sanity/structure";
 import {
   CogIcon,
   HomeIcon,
@@ -6,8 +6,26 @@ import {
   ThLargeIcon,
   SparklesIcon,
   EnvelopeIcon,
+  EyeOpenIcon,
 } from "@sanity/icons";
+import ProductPreviewTab from "./components/ProductPreviewTab";
 import { singletonTypes } from "./schemaTypes";
+
+export const defaultDocumentNode: DefaultDocumentNodeResolver = (
+  S,
+  { schemaType }
+) => {
+  if (schemaType === "product") {
+    return S.document().views([
+      S.view.form(),
+      S.view
+        .component(ProductPreviewTab)
+        .title("Preview")
+        .icon(EyeOpenIcon),
+    ]);
+  }
+  return S.document().views([S.view.form()]);
+};
 
 export const structure: StructureResolver = (S) =>
   S.list()

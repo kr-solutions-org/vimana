@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { stegaClean } from "next-sanity";
 import { ArrowUpRight } from "lucide-react";
 import ContactForm from "@/components/ContactForm";
 import Reveal from "@/components/Reveal";
@@ -7,7 +8,7 @@ import { buildWaLink, getContactPage, getSiteSettings } from "@/sanity/lib/data"
 import { resolveImageUrl } from "@/sanity/lib/image";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const data = await getContactPage();
+  const data = await getContactPage({ stega: false });
   const ogImage = resolveImageUrl(data.seo?.image, { width: 1200, height: 630 });
   return {
     title: data.seo?.title || "Contact",
@@ -29,9 +30,12 @@ export default async function Contact() {
           href: buildWaLink(settings.whatsappNumber, pageData.whatsappDefaultGreeting),
         }
       : null,
-    settings.instagram ? { label: "Instagram", href: settings.instagram } : null,
-    settings.facebook ? { label: "Facebook", href: settings.facebook } : null,
-    ...(settings.extraSocialLinks ?? []),
+    settings.instagram ? { label: "Instagram", href: stegaClean(settings.instagram) } : null,
+    settings.facebook ? { label: "Facebook", href: stegaClean(settings.facebook) } : null,
+    ...(settings.extraSocialLinks ?? []).map((item) => ({
+      label: item.label,
+      href: stegaClean(item.href),
+    })),
   ].filter((item): item is { label: string; href: string } => Boolean(item?.href));
 
   return (
@@ -52,7 +56,7 @@ export default async function Contact() {
           {socialLinks.length > 0 && (
             <ul className="mt-8 divide-y divide-cream/15 border-y border-cream/15">
               {socialLinks.map((item) => (
-                <li key={`${item.label}-${item.href}`}>
+                <li key={`${stegaClean(item.label)}-${item.href}`}>
                   <a
                     href={item.href}
                     target="_blank"
@@ -80,10 +84,10 @@ export default async function Contact() {
 
         <Reveal delay={0.12}>
           <ContactForm
-            whatsappNumber={settings.whatsappNumber}
-            brandName={settings.name}
-            successEyebrow={pageData.formSuccessEyebrow}
-            successMessage={pageData.formSuccessMessage}
+            whatsappNumber={stegaClean(settings.whatsappNumber)}
+            brandName={stegaClean(settings.name)}
+            successEyebrow={stegaClean(pageData.formSuccessEyebrow)}
+            successMessage={stegaClean(pageData.formSuccessMessage)}
           />
         </Reveal>
       </div>
