@@ -64,7 +64,7 @@ export default function CollectionSlider({ data }: { data: HomePageData }) {
 
   return (
     <section
-      className="collection-stage relative isolate min-h-[100svh] overflow-hidden border-t border-gold/20 bg-deep text-cream"
+      className="collection-stage snap-section relative isolate min-h-[100svh] overflow-hidden text-cream"
       aria-label="Featured collection"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
@@ -76,7 +76,7 @@ export default function CollectionSlider({ data }: { data: HomePageData }) {
       <AnimatePresence mode="wait">
         <motion.div
           key={currentActive}
-          className="pointer-events-none absolute inset-0 -z-10"
+          className="collection-ambient-mask pointer-events-none absolute inset-0 -z-10"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
@@ -85,20 +85,43 @@ export default function CollectionSlider({ data }: { data: HomePageData }) {
           <Image src={slides[currentActive].src} alt="" fill sizes="100vw" className="object-cover opacity-[.16] blur-2xl" />
         </motion.div>
       </AnimatePresence>
-      <div className="absolute inset-0 -z-10 bg-[radial-gradient(circle_at_70%_42%,rgba(176,142,93,.22),transparent_34%),linear-gradient(120deg,#382820_0%,#4b372b_55%,#2b201b_100%)]" />
 
       <div className="mx-auto grid min-h-[100svh] max-w-7xl items-center gap-12 px-5 py-24 md:grid-cols-[.8fr_1.2fr] md:gap-4 md:px-10 lg:px-16">
         <div className="relative z-20 max-w-md self-end pb-2 md:self-center md:pb-0">
-          <motion.p initial={{ opacity: 0, y: 15 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="font-sinhala text-2xl text-gold">
+          <motion.p
+            initial={reduceMotion ? false : { opacity: 0, y: 15 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: "some" }}
+            transition={{ duration: reduceMotion ? 0 : 0.7, ease: [0.22, 1, 0.36, 1] }}
+            className="font-sinhala text-2xl text-gold"
+          >
             {data.sliderEyebrow}
           </motion.p>
-          <motion.h2 initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: 0.1 }} className="mt-5 font-serif text-5xl font-light leading-[.98] sm:text-7xl">
+          <motion.h2
+            initial={reduceMotion ? false : { opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: "some" }}
+            transition={{ duration: reduceMotion ? 0 : 0.75, delay: reduceMotion ? 0 : 0.08, ease: [0.22, 1, 0.36, 1] }}
+            className="mt-5 font-serif text-5xl font-light leading-[.98] sm:text-7xl"
+          >
             {data.sliderHeading}
           </motion.h2>
-          <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: 0.2 }} className="mt-6 max-w-sm text-base leading-7 text-cream/70">
+          <motion.div
+            initial={reduceMotion ? false : { opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: "some" }}
+            transition={{ duration: reduceMotion ? 0 : 0.75, delay: reduceMotion ? 0 : 0.16, ease: [0.22, 1, 0.36, 1] }}
+            className="mt-6 max-w-sm text-base leading-7 text-cream/70"
+          >
             <RichText value={data.sliderDescription} />
           </motion.div>
-          <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: 0.3 }} className="mt-8 flex flex-wrap items-center gap-5">
+          <motion.div
+            initial={reduceMotion ? false : { opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: "some" }}
+            transition={{ duration: reduceMotion ? 0 : 0.75, delay: reduceMotion ? 0 : 0.24, ease: [0.22, 1, 0.36, 1] }}
+            className="mt-8 flex flex-wrap items-center gap-5"
+          >
             <Link href={stegaClean(data.sliderCtaHref) || "/collection"} className="btn btn-light group">
               {data.sliderCtaLabel}{" "}
               <ArrowUpRight size={15} className="ml-2 inline-block transition-transform group-hover:translate-x-1 group-hover:-translate-y-1" />
@@ -107,8 +130,14 @@ export default function CollectionSlider({ data }: { data: HomePageData }) {
           </motion.div>
         </div>
 
-        <div className="relative flex min-h-[52svh] items-center justify-center md:min-h-[76svh]" aria-live="polite">
-          <div className="absolute right-[11%] top-[8%] h-28 w-28 rounded-full border border-gold/30 md:h-44 md:w-44" />
+        <motion.div
+          initial={reduceMotion ? false : { opacity: 0, y: 24 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: "some" }}
+          transition={{ duration: reduceMotion ? 0 : 0.85, delay: reduceMotion ? 0 : 0.12, ease: [0.22, 1, 0.36, 1] }}
+          className="relative flex min-h-[52svh] items-center justify-center md:min-h-[76svh]"
+          aria-live="polite"
+        >
           <div className="absolute bottom-[6%] left-[9%] h-px w-28 bg-gold/50 md:w-48" />
           <button onClick={previous} className="absolute left-0 top-1/2 z-30 -translate-y-1/2 rounded-full border border-cream/30 bg-deep/40 p-3 backdrop-blur-sm transition-colors hover:border-gold hover:text-gold sm:left-[4%]" aria-label="Previous collection image">
             <ChevronLeft size={18} />
@@ -178,7 +207,7 @@ export default function CollectionSlider({ data }: { data: HomePageData }) {
           <button onClick={next} className="absolute right-0 top-1/2 z-30 -translate-y-1/2 rounded-full border border-cream/30 bg-deep/40 p-3 backdrop-blur-sm transition-colors hover:border-gold hover:text-gold sm:right-[4%]" aria-label="Next collection image">
             <ChevronRight size={18} />
           </button>
-        </div>
+        </motion.div>
       </div>
 
       <div className="absolute bottom-7 left-5 right-5 z-30 flex items-center justify-between md:bottom-10 md:left-10 md:right-10 lg:left-16 lg:right-16">

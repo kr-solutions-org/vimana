@@ -39,7 +39,11 @@ export default async function SiteLayout({
   const { isEnabled: isDraftMode } = draftMode();
 
   return (
-    <>
+    <div className="relative isolate min-h-screen">
+      <div
+        aria-hidden
+        className="vimana-stage pointer-events-none fixed inset-0 -z-10"
+      />
       <Nav settings={settings} />
       <main>{children}</main>
       <Footer settings={settings} />
@@ -52,6 +56,6 @@ export default async function SiteLayout({
         </>
       )}
       <Analytics />
-    </>
+    </div>
   );
 }

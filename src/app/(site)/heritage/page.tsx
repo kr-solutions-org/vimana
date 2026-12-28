@@ -21,9 +21,7 @@ export default async function Heritage() {
   const data = await getHeritagePage();
 
   return (
-    <section className="vimana-stage relative isolate min-h-screen overflow-hidden bg-deep pt-28 pb-24 text-cream md:pt-36">
-      <div className="pointer-events-none absolute right-[8%] top-[14%] hidden h-40 w-40 rounded-full border border-gold/25 md:block" />
-
+    <section className="snap-section relative isolate min-h-screen overflow-hidden pt-28 pb-24 text-cream md:pt-36">
       <div className="relative mx-auto max-w-6xl px-5 md:px-10">
         <Reveal>
           <p className="text-xs uppercase tracking-[.24em] text-gold">{data.eyebrow}</p>

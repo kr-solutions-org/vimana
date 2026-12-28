@@ -79,9 +79,7 @@ export default async function ProductPage({
   const isSanityDoc = Boolean(cleanId) && !cleanId.startsWith("fallback");
 
   return (
-    <section className="vimana-stage relative isolate min-h-[calc(100svh-4rem)] overflow-hidden bg-deep pt-28 pb-24 text-cream md:pt-36">
-      <div className="pointer-events-none absolute right-[8%] top-[14%] h-28 w-28 rounded-full border border-gold/25 md:h-40 md:w-40" />
-
+    <section className="snap-section relative isolate min-h-[calc(100svh-4rem)] overflow-hidden pt-28 pb-24 text-cream md:pt-36">
       <div className="relative mx-auto grid max-w-6xl items-start gap-12 px-5 md:grid-cols-2 md:px-10">
         <Reveal>
           <div
