@@ -25,8 +25,7 @@ export default function HomeClient({
 
   return (
     <>
-      <section className="vimana-stage relative isolate flex min-h-[100svh] items-center overflow-hidden bg-deep pt-28 pb-20 text-cream md:pt-32">
-        <div className="pointer-events-none absolute right-[12%] top-[16%] h-32 w-32 rounded-full border border-gold/25 md:h-52 md:w-52" />
+      <section className="snap-section relative isolate flex min-h-[100svh] items-center overflow-hidden pt-28 pb-20 text-cream md:pt-32">
         <div className="pointer-events-none absolute bottom-[12%] left-[8%] h-px w-24 bg-gold/45 md:w-44" />
 
         <motion.div
@@ -49,9 +48,9 @@ export default function HomeClient({
             {eyebrow}
           </motion.p>
 
-          <h1 className="mt-4 font-serif text-5xl font-light leading-[1.02] text-cream sm:text-7xl lg:text-8xl">
+          <h1 className="mt-4 font-serif text-5xl font-light leading-[1.12] text-cream sm:text-7xl lg:text-8xl">
             {words.map((word, index) => (
-              <span key={`${word}-${index}`} className="block overflow-hidden">
+              <span key={`${word}-${index}`} className="block overflow-hidden pb-[0.18em] -mb-[0.16em]">
                 <motion.span
                   className="block"
                   initial={reduceMotion ? false : { y: "110%" }}
@@ -93,6 +92,8 @@ export default function HomeClient({
           </motion.div>
         </div>
       </section>
+
+      <hr aria-hidden="true" className="section-divider" />
 
       <CollectionSlider data={data} />
     </>

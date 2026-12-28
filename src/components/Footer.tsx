@@ -1,27 +1,13 @@
 import Link from "next/link";
-import Image from "next/image";
 import { Instagram, Facebook, ArrowUpRight } from "lucide-react";
 import { stegaClean } from "next-sanity";
 import Reveal from "@/components/Reveal";
-import { resolveImageUrl } from "@/sanity/lib/image";
 import type { SiteSettingsData } from "@/sanity/lib/types";
 
 export default function Footer({ settings }: { settings: SiteSettingsData }) {
-  const watermarkSrc =
-    resolveImageUrl(settings.watermark, { width: 1400 }) ??
-    "/images/brand/watermark.png";
-
   return (
-    <footer className="vimana-stage relative overflow-hidden border-t border-gold/25 bg-deep text-cream">
-      <Image
-        src={watermarkSrc}
-        alt=""
-        aria-hidden
-        width={1414}
-        height={2000}
-        className="pointer-events-none absolute -right-20 top-1/2 h-[140%] w-auto -translate-y-1/2 opacity-[.06]"
-      />
-
+    <footer className="snap-footer relative overflow-hidden text-cream">
+      <hr aria-hidden="true" className="section-divider" />
       <Reveal className="relative mx-auto grid max-w-7xl gap-12 px-5 py-16 md:grid-cols-3 md:px-10 lg:px-16">
         <div>
           <p className="font-sinhala text-4xl text-gold">{settings.sinhala}</p>
@@ -105,7 +91,7 @@ export default function Footer({ settings }: { settings: SiteSettingsData }) {
         </div>
       </Reveal>
 
-      <div className="relative border-t border-cream/10 py-5 text-center text-xs tracking-wider text-cream/50">
+      <div className="relative py-5 text-center text-xs tracking-wider text-cream/50">
         © {new Date().getFullYear()} {settings.name}. {settings.copyrightText}
       </div>
     </footer>

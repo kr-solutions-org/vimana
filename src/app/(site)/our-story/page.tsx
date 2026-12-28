@@ -25,9 +25,7 @@ export default async function Story() {
   const featureUrl = resolveImageUrl(data.featureImage, { width: 1400 });
 
   return (
-    <section className="vimana-stage relative isolate min-h-[calc(100svh-4rem)] overflow-hidden bg-deep pt-28 pb-24 text-cream md:pt-36">
-      <div className="pointer-events-none absolute right-[10%] top-[18%] hidden h-44 w-44 rounded-full border border-gold/25 md:block" />
-
+    <section className="snap-section relative isolate min-h-[calc(100svh-4rem)] overflow-hidden pt-28 pb-24 text-cream md:pt-36">
       <Lotus size={540} className="pointer-events-none absolute -right-36 top-20 h-auto w-[24rem] opacity-[0.12] md:-right-24 md:w-[32rem]" />
 
       <div className="relative mx-auto max-w-4xl px-5 md:px-10">
